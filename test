@@ -1,0 +1,125 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Email Link Builder</title>
+<style>
+body { font-family: system-ui; max-width: 800px; margin: 30px auto; padding: 0 14px; }
+input, textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0 14px;
+  border-radius: 14px;
+  border: 1px solid #ccc;
+  font-size: 16px;
+}
+.btn {
+  display:block;
+  padding:14px;
+  margin:10px 0;
+  border-radius:16px;
+  text-align:center;
+  font-weight:bold;
+  text-decoration:none;
+}
+.primary { background:#111; color:#fff; }
+.secondary { background:#eee; color:#111; }
+.box { background:#f5f5f5; padding:12px; border-radius:14px; margin-top:12px; }
+code { display:block; white-space:pre-wrap; word-break:break-word; background:#eee; padding:10px; border-radius:12px; }
+</style>
+</head>
+<body>
+
+<h2>Compose Once → Share Link</h2>
+
+<label>To</label>
+<input id="to">
+
+<label>CC</label>
+<input id="cc">
+
+<label>BCC</label>
+<input id="bcc">
+
+<label>Subject</label>
+<input id="subject" value="Media Invite">
+
+<label>Body</label>
+<textarea id="body" rows="8">Hi there,
+
+We’d like to invite you to cover our event.
+
+Thank you,
+Arash</textarea>
+
+<button class="btn primary" onclick="generateLink()">Generate Share Link</button>
+
+<div id="result"></div>
+
+<script>
+function q(s){ return encodeURIComponent(s || ""); }
+
+function generateLink(){
+  const to = document.getElementById("to").value;
+  const cc = document.getElementById("cc").value;
+  const bcc = document.getElementById("bcc").value;
+  const subject = document.getElementById("subject").value;
+  const body = document.getElementById("body").value;
+
+  const link = window.location.origin + window.location.pathname + "?send=1"
+      + "&to=" + q(to)
+      + "&cc=" + q(cc)
+      + "&bcc=" + q(bcc)
+      + "&su=" + q(subject)
+      + "&body=" + q(body);
+
+  document.getElementById("result").innerHTML =
+    `<div class="box"><b>Your Share Link:</b>
+    <code>${link}</code>
+    <a class="btn primary" href="${link}" target="_blank">Test Link</a></div>`;
+}
+
+function getParam(name){
+  const url = new URL(window.location.href);
+  return url.searchParams.get(name);
+}
+
+if(getParam("send")){
+  const to = getParam("to");
+  const cc = getParam("cc");
+  const bcc = getParam("bcc");
+  const subject = getParam("su");
+  const body = getParam("body");
+
+  const gmail = "https://mail.google.com/mail/?view=cm&fs=1"
+    + "&to=" + q(to)
+    + "&cc=" + q(cc)
+    + "&bcc=" + q(bcc)
+    + "&su=" + q(subject)
+    + "&body=" + q(body);
+
+  const mailto = "mailto:" + (to || "") +
+    "?cc=" + q(cc) +
+    "&bcc=" + q(bcc) +
+    "&subject=" + q(subject) +
+    "&body=" + q(body);
+
+  document.body.innerHTML = `
+  <h2>Ready to Send</h2>
+  <a class="btn primary" href="${gmail}">Open Gmail (Prefilled)</a>
+  <a class="btn secondary" href="${mailto}">Open Default Email App</a>
+  <div class="box">
+  <b>Email Preview:</b>
+  <code>To: ${to}
+CC: ${cc}
+BCC: ${bcc}
+Subject: ${subject}
+
+${body}</code>
+  </div>`;
+}
+</script>
+
+</body>
+</html>
